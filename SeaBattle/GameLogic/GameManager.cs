@@ -129,15 +129,23 @@ namespace SeaBattle.GameLogic
             if (GameOver)
                 return "Игра уже закончена.";
 
-            int[] coordinates = bot.GetRandomShot(PlayerBoard);
+            int[] coordinates = bot.GetShot(PlayerBoard);
 
             if (coordinates == null)
-                return "Не удалось выбрать клетку.";
+                return "Нет доступных клеток.";
 
             string result = shooting.Shoot(
                 PlayerBoard,
                 coordinates[0],
                 coordinates[1]);
+
+            if (result == "Попадание!")
+            {
+                bot.AddTargetCells(
+                    coordinates[0],
+                    coordinates[1],
+                    PlayerBoard);
+            }
 
             if (PlayerBoard.AreAllShipsDestroyed())
             {
