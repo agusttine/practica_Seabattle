@@ -54,6 +54,7 @@
     <Compile Include="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
+    <Compile Include="GameLogic\AutoPlacement.cs" />
     <Compile Include="GameLogic\GameManager.cs" />
     <Compile Include="GameLogic\ManualPlacement.cs" />
     <Compile Include="GameLogic\ShipPlacement.cs" />
