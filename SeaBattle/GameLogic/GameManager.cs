@@ -7,8 +7,9 @@ using System.Threading.Tasks;
 
 namespace SeaBattle.GameLogic
 {
+{
     /// <summary>
-    /// Управляет ходом игры.
+    /// Управляет ходом и настройками игры.
     /// </summary>
     public class GameManager
     {
@@ -21,6 +22,11 @@ namespace SeaBattle.GameLogic
         /// Игровое поле компьютера.
         /// </summary>
         public GameBoard ComputerBoard { get; private set; }
+
+        /// <summary>
+        /// Настройки текущей игры.
+        /// </summary>
+        public GameSettings Settings { get; private set; }
 
         /// <summary>
         /// Система обработки выстрелов.
@@ -43,23 +49,53 @@ namespace SeaBattle.GameLogic
         public GameManager()
         {
             shooting = new Shooting();
+            Settings = new GameSettings();
+
             StartGame();
         }
 
         /// <summary>
-        /// Создает новые игровые поля.
+        /// Начинает игру с выбранными настройками.
         /// </summary>
         public void StartGame()
         {
-            PlayerBoard = new GameBoard(12, 12);
-            ComputerBoard = new GameBoard(12, 12);
+            PlayerBoard = new GameBoard(
+                Settings.BoardWidth,
+                Settings.BoardHeight);
+
+            ComputerBoard = new GameBoard(
+                Settings.BoardWidth,
+                Settings.BoardHeight);
 
             GameOver = false;
             Winner = "";
         }
 
         /// <summary>
-        /// Выполняет выстрел игрока по полю компьютера.
+        /// Выбирает режим игры.
+        /// </summary>
+        /// <param name="mode">Выбранный режим.</param>
+        public void SetGameMode(GameMode mode)
+        {
+            if (mode == GameMode.Classic)
+                Settings.SetClassicMode();
+            else if (mode == GameMode.Extended)
+                Settings.SetExtendedMode();
+
+            StartGame();
+        }
+
+        /// <summary>
+        /// Изменяет уровень сложности компьютера.
+        /// </summary>
+        /// <param name="difficulty">Уровень сложности.</param>
+        public void SetDifficulty(Difficulty difficulty)
+        {
+            Settings.Difficulty = difficulty;
+        }
+
+        /// <summary>
+        /// Выполняет выстрел игрока.
         /// </summary>
         /// <param name="x">Координата X.</param>
         /// <param name="y">Координата Y.</param>
@@ -81,7 +117,7 @@ namespace SeaBattle.GameLogic
         }
 
         /// <summary>
-        /// Выполняет выстрел компьютера по полю игрока.
+        /// Выполняет выстрел компьютера.
         /// </summary>
         /// <param name="x">Координата X.</param>
         /// <param name="y">Координата Y.</param>
