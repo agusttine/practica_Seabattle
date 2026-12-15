@@ -98,23 +98,5 @@ namespace SeaBattle.Models
                 1, 1, 1, 1
             };
         }
-
-        /// <summary>
-        /// Устанавливает режим с препятствиями.
-        /// </summary>
-        public void SetObstacleMode()
-        {
-            Mode = GameMode.Obstacles;
-            BoardWidth = 12;
-            BoardHeight = 12;
-
-            ShipSizes = new List<int>
-            {
-                4,
-                3, 3,
-                2, 2, 2,
-                1, 1, 1, 1
-            };
-        }
     }
 }

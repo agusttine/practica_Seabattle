@@ -68,12 +68,39 @@ namespace SeaBattle.Models
             return Cells[x, y];
         }
         /// <summary>
-        ///очищает игровое поле и список кораблей
+        /// Подсчитывает количество непотопленных кораблей.
+        /// </summary>
+        /// <returns>Количество оставшихся кораблей.</returns>
+        public int GetAliveShipsCount()
+        {
+            int count = 0;
+
+            foreach (Ship ship in Ships)
+            {
+                if (!ship.IsDestroyed)
+                    count++;
+            }
+
+            return count;
+        }
+
+        /// <summary>
+        /// Проверяет, уничтожены ли все корабли.
+        /// </summary>
+        /// <returns>True, если все корабли уничтожены.</returns>
+        public bool AreAllShipsDestroyed()
+        {
+            return Ships.Count > 0 && GetAliveShipsCount() == 0;
+        }
+
+        /// <summary>
+        /// Очищает игровое поле и список кораблей.
         /// </summary>
         public void Clear()
         {
             Ships.Clear();
             Initialize();
         }
+
     }
 }
