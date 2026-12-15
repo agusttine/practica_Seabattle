@@ -9,55 +9,31 @@ using SeaBattle.AI;
 namespace SeaBattle.GameLogic
 {
     /// <summary>
-    /// Управляет ходом и настройками игры.
+    /// Управляет игровой логикой.
     /// </summary>
     public class GameManager
     {
-        private Bot bot;
-        /// <summary>
-        /// Игровое поле игрока.
-        /// </summary>
         public GameBoard PlayerBoard { get; private set; }
-
-        /// <summary>
-        /// Игровое поле компьютера.
-        /// </summary>
         public GameBoard ComputerBoard { get; private set; }
 
-        /// <summary>
-        /// Настройки текущей игры.
-        /// </summary>
         public GameSettings Settings { get; private set; }
 
-        /// <summary>
-        /// Система обработки выстрелов.
-        /// </summary>
         private Shooting shooting;
+        private Bot bot;
 
-        /// <summary>
-        /// Показывает, закончилась ли игра.
-        /// </summary>
         public bool GameOver { get; private set; }
-
-        /// <summary>
-        /// Победитель игры.
-        /// </summary>
         public string Winner { get; private set; }
 
-        /// <summary>
-        /// Создает новую игровую партию.
-        /// </summary>
         public GameManager()
         {
             shooting = new Shooting();
-            bot = new Bot();
             Settings = new GameSettings();
 
             StartGame();
         }
 
         /// <summary>
-        /// Начинает игру с выбранными настройками.
+        /// Создаёт новые игровые поля.
         /// </summary>
         public void StartGame()
         {
@@ -69,28 +45,28 @@ namespace SeaBattle.GameLogic
                 Settings.BoardWidth,
                 Settings.BoardHeight);
 
+            bot = new Bot();
+
             GameOver = false;
             Winner = "";
         }
 
         /// <summary>
-        /// Выбирает режим игры.
+        /// Устанавливает игровой режим.
         /// </summary>
-        /// <param name="mode">Выбранный режим.</param>
         public void SetGameMode(GameMode mode)
         {
             if (mode == GameMode.Classic)
                 Settings.SetClassicMode();
-            else if (mode == GameMode.Extended)
+            else
                 Settings.SetExtendedMode();
 
             StartGame();
         }
 
         /// <summary>
-        /// Изменяет уровень сложности компьютера.
+        /// Устанавливает сложность компьютера.
         /// </summary>
-        /// <param name="difficulty">Уровень сложности.</param>
         public void SetDifficulty(Difficulty difficulty)
         {
             Settings.Difficulty = difficulty;
@@ -99,9 +75,6 @@ namespace SeaBattle.GameLogic
         /// <summary>
         /// Выполняет выстрел игрока.
         /// </summary>
-        /// <param name="x">Координата X.</param>
-        /// <param name="y">Координата Y.</param>
-        /// <returns>Результат выстрела.</returns>
         public string PlayerShoot(int x, int y)
         {
             if (GameOver)
@@ -121,15 +94,14 @@ namespace SeaBattle.GameLogic
         /// <summary>
         /// Выполняет выстрел компьютера.
         /// </summary>
-        /// <param name="x">Координата X.</param>
-        /// <param name="y">Координата Y.</param>
-        /// <returns>Результат выстрела.</returns>
-        public string ComputerShoot(int x, int y)
+        public string ComputerShoot()
         {
             if (GameOver)
                 return "Игра уже закончена.";
 
-            int[] coordinates = bot.GetShot(PlayerBoard);
+            int[] coordinates = bot.GetShot(
+                PlayerBoard,
+                Settings.Difficulty);
 
             if (coordinates == null)
                 return "Нет доступных клеток.";
@@ -139,7 +111,8 @@ namespace SeaBattle.GameLogic
                 coordinates[0],
                 coordinates[1]);
 
-            if (result == "Попадание!")
+            if (result == "Попадание!" ||
+                result == "Корабль уничтожен!")
             {
                 bot.AddTargetCells(
                     coordinates[0],

@@ -8,39 +8,34 @@ using System.Threading.Tasks;
 namespace SeaBattle.GameLogic
 {
     /// <summary>
-    /// Отвечает за автоматическую расстановку кораблей.
+    /// Выполняет автоматическую расстановку кораблей.
     /// </summary>
-    public class AutoPlacement
+    public class AutomaticPlacement
     {
         private ShipPlacement placement;
         private Random random;
 
-        /// <summary>
-        /// Создает систему автоматической расстановки.
-        /// </summary>
-        public AutoPlacement()
+        public AutomaticPlacement()
         {
             placement = new ShipPlacement();
             random = new Random();
         }
 
         /// <summary>
-        /// Автоматически размещает все корабли на поле.
+        /// Расставляет корабли заданных размеров.
         /// </summary>
-        /// <param name="board">Игровое поле.</param>
-        /// <returns>True, если все корабли размещены.</returns>
-        public bool PlaceAllShips(GameBoard board)
+        public bool PlaceAllShips(GameBoard board, List<int> shipSizes)
         {
-            if (board == null)
+            if (board == null || shipSizes == null)
                 return false;
 
             board.Clear();
 
-            foreach (int size in new int[] { 4, 3, 3, 2, 2, 2, 1, 1, 1, 1 })
+            foreach (int size in shipSizes)
             {
                 bool placed = false;
 
-                for (int attempt = 0; attempt < 1000; attempt++)
+                for (int i = 0; i < 1000; i++)
                 {
                     int x = random.Next(board.Width);
                     int y = random.Next(board.Height);
@@ -69,6 +64,19 @@ namespace SeaBattle.GameLogic
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Расставляет стандартный классический флот.
+        /// </summary>
+        public bool PlaceAllShips(GameBoard board)
+        {
+            List<int> sizes = new List<int>
+            {
+                4, 3, 3, 2, 2, 2, 1, 1, 1, 1
+            };
+
+            return PlaceAllShips(board, sizes);
         }
     }
 }
