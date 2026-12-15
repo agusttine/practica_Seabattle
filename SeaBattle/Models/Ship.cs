@@ -50,7 +50,7 @@ namespace SeaBattle.Models
         /// <summary>
         /// наносит повреждение кораблю
         /// </summary>
-        public void Takedamage()
+        public void TakeDamage()
         {
             if (Health >  0)
                 Health--;
