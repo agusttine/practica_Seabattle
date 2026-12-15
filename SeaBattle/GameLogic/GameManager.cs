@@ -4,15 +4,16 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using SeaBattle.AI;
 
 namespace SeaBattle.GameLogic
-{
 {
     /// <summary>
     /// Управляет ходом и настройками игры.
     /// </summary>
     public class GameManager
     {
+        private Bot bot;
         /// <summary>
         /// Игровое поле игрока.
         /// </summary>
@@ -49,6 +50,7 @@ namespace SeaBattle.GameLogic
         public GameManager()
         {
             shooting = new Shooting();
+            bot = new Bot();
             Settings = new GameSettings();
 
             StartGame();
@@ -127,7 +129,15 @@ namespace SeaBattle.GameLogic
             if (GameOver)
                 return "Игра уже закончена.";
 
-            string result = shooting.Shoot(PlayerBoard, x, y);
+            int[] coordinates = bot.GetRandomShot(PlayerBoard);
+
+            if (coordinates == null)
+                return "Не удалось выбрать клетку.";
+
+            string result = shooting.Shoot(
+                PlayerBoard,
+                coordinates[0],
+                coordinates[1]);
 
             if (PlayerBoard.AreAllShipsDestroyed())
             {
