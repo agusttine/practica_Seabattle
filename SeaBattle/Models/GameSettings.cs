@@ -61,5 +61,60 @@ namespace SeaBattle.Models
 
             ShipSizes = new List<int>();
         }
+        /// <summary>
+        /// Устанавливает классический режим.
+        /// </summary>
+        public void SetClassicMode()
+        {
+            Mode = GameMode.Classic;
+            BoardWidth = 12;
+            BoardHeight = 12;
+
+            ShipSizes = new List<int>
+            {
+                4,
+                3, 3,
+                2, 2, 2,
+                1, 1, 1, 1
+            };
+        }
+
+        /// <summary>
+        /// Устанавливает расширенный режим.
+        /// </summary>
+        public void SetExtendedMode()
+        {
+            Mode = GameMode.Extended;
+            BoardWidth = 17;
+            BoardHeight = 17;
+
+            ShipSizes = new List<int>
+            {
+                6,
+                5, 5,
+                4, 4,
+                3, 3, 3,
+                2, 2, 2,
+                1, 1, 1, 1
+            };
+        }
+
+        /// <summary>
+        /// Устанавливает режим с препятствиями.
+        /// </summary>
+        public void SetObstacleMode()
+        {
+            Mode = GameMode.Obstacles;
+            BoardWidth = 12;
+            BoardHeight = 12;
+
+            ShipSizes = new List<int>
+            {
+                4,
+                3, 3,
+                2, 2, 2,
+                1, 1, 1, 1
+            };
+        }
     }
 }

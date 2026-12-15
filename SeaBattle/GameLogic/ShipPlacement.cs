@@ -8,5 +8,6 @@ namespace SeaBattle.GameLogic
 {
     internal class ShipPlacement
     {
+
     }
 }
