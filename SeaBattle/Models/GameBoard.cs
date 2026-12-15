@@ -6,7 +6,74 @@ using System.Threading.Tasks;
 
 namespace SeaBattle.Models
 {
-    internal class Class1
+    /// <summary>
+    /// Игровое поле
+    /// </summary>
+    public class GameBoard
     {
+        /// <summary>
+        /// Ширина
+        /// </summary>
+        public int Wight { get; private set; }
+        /// <summary>
+        /// Высота
+        /// </summary>
+        public int Height { get; private set; }
+        /// <summary>
+        /// Двумерный массив клеток игрового поля
+        /// </summary>
+        public Cell[,] Cells { get; private set; }
+        /// <summary>
+        /// список кораблей на игровом поле
+        /// </summary>
+        public List<Ship> Ships { get; set; }
+        /// <summary>
+        /// Создает игровое поле
+        /// </summary>
+        /// <param name="wight">ширина поля</param>
+        /// <param name="height">высота поля</param>
+        public GameBoard(int wight, int height)
+        {
+            if (wight <= 0 ||  height <= 0)
+                throw new System.ArgumentException("Размеры поля должны быть больше 0");
+            Wight = wight;
+            Height = height;
+            Ships = new List<Ship>();
+            Initialize();
+        }
+        /// <summary>
+        /// Создает клетки игорового поля
+        /// </summary>
+        public void Initialize()
+        {
+            Cells = new Cell[Height, Wight];
+            for (int y = 0; y < Height; y++)
+            {
+                for (int x = 0; x < Wight; x++)
+                {
+                    Cells[y,x] = new Cell(x, y);
+                }
+            }
+        }
+        /// <summary>
+        /// возвращает клетку по коородинатам
+        /// </summary>
+        /// <param name="x">коорд. х</param>
+        /// <param name="y">коорд. у</param>
+        /// <returns>клетка или null, если координаты не верны</returns>
+        public Cell GetCell(int x, int y)
+        {
+            if (x < 0 || x >= Wight || y < 0 || y>= Height)
+                return null;
+            return Cells[x, y];
+        }
+        /// <summary>
+        ///очищает игровое поле и список кораблей
+        /// </summary>
+        public void Clear()
+        {
+            Ships.Clear();
+            Initialize();
+        }
     }
 }
