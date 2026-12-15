@@ -98,5 +98,25 @@ namespace SeaBattle.Models
                 1, 1, 1, 1
             };
         }
+        /// <summary>
+        /// Устанавливает режим с минами и рифами.
+        /// </summary>
+        public void SetMinesAndReefsMode()
+        {
+            Mode = GameMode.MinesAndReefs;
+
+            BoardWidth = 17;
+            BoardHeight = 17;
+
+            ShipSizes = new List<int>
+            {
+                6,
+                5, 5,
+                4, 4,
+                3, 3, 3,
+                2, 2, 2,
+                1, 1, 1, 1
+            };
+        }
     }
 }

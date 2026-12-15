@@ -15,10 +15,6 @@ namespace SeaBattle.GameLogic
         /// <summary>
         /// Выполняет выстрел по указанной клетке.
         /// </summary>
-        /// <param name="board">Игровое поле.</param>
-        /// <param name="x">Координата X.</param>
-        /// <param name="y">Координата Y.</param>
-        /// <returns>Результат выстрела.</returns>
         public string Shoot(GameBoard board, int x, int y)
         {
             if (board == null)
@@ -29,14 +25,23 @@ namespace SeaBattle.GameLogic
             if (cell == null)
                 return "Неверные координаты.";
 
+            if (cell.HasReef)
+                return "Попадание в риф! Стрелять сюда нельзя.";
+
             if (cell.isShot)
                 return "В эту клетку уже стреляли.";
 
             cell.isShot = true;
 
+            // Попадание на мину
+            if (cell.HasMine)
+                return "БА-БАХ! Мина взорвалась!";
+
+            // Промах
             if (!cell.HasShip)
                 return "Промах!";
 
+            // Попадание в корабль
             cell.Ship.TakeDamage();
 
             if (cell.Ship.IsDestroyed)

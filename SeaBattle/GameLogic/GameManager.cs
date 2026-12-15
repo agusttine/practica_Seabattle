@@ -82,6 +82,17 @@ namespace SeaBattle.GameLogic
 
             string result = shooting.Shoot(ComputerBoard, x, y);
 
+            // Если корабль уничтожен, отмечаем соседние клетки
+            if (result == "Корабль уничтожен!")
+            {
+                Cell cell = ComputerBoard.GetCell(x, y);
+
+                if (cell != null && cell.Ship != null)
+                {
+                    MarkAroundShip(ComputerBoard, cell.Ship);
+                }
+            }
+
             if (ComputerBoard.AreAllShipsDestroyed())
             {
                 GameOver = true;
@@ -90,10 +101,41 @@ namespace SeaBattle.GameLogic
 
             return result;
         }
+        /// <summary>
+        /// ставит точки вокруг убитого
+        /// </summary>
+        /// <param name="board"></param>
+        /// <param name="ship"></param>
+        private void MarkAroundShip(GameBoard board, Ship ship)
+        {
+            foreach (Cell shipCell in ship.Cells)
+            {
+                for (int dy = -1; dy <= 1; dy++)
+                {
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        int x = shipCell.X + dx;
+                        int y = shipCell.Y + dy;
 
+                        Cell cell = board.GetCell(x, y);
+
+                        if (cell == null)
+                            continue;
+
+                        // Не трогаем клетки самого корабля
+                        if (cell.HasShip)
+                            continue;
+
+                        // Автоматически отмечаем соседнюю клетку
+                        cell.isShot = true;
+                    }
+                }
+            }
+        }
         /// <summary>
         /// Выполняет выстрел компьютера.
         /// </summary>
+
         public string ComputerShoot()
         {
             if (GameOver)
@@ -111,8 +153,19 @@ namespace SeaBattle.GameLogic
                 coordinates[0],
                 coordinates[1]);
 
-            if (result == "Попадание!" ||
-                result == "Корабль уничтожен!")
+            // Если компьютер уничтожил корабль игрока
+            if (result == "Корабль уничтожен!")
+            {
+                Cell cell = PlayerBoard.GetCell(
+                    coordinates[0],
+                    coordinates[1]);
+
+                if (cell != null && cell.Ship != null)
+                {
+                    MarkAroundShip(PlayerBoard, cell.Ship);
+                }
+            }
+            else if (result == "Попадание!")
             {
                 bot.AddTargetCells(
                     coordinates[0],
@@ -128,5 +181,6 @@ namespace SeaBattle.GameLogic
 
             return result;
         }
+
     }
 }

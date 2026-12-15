@@ -32,7 +32,7 @@ namespace SeaBattle.Models
     {
         Classic,
         Extended,
-        Obstacles
+        MinesAndReefs
     }
 
     /// <summary>
