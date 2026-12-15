@@ -14,7 +14,7 @@ namespace SeaBattle.Models
         /// <summary>
         /// Ширина
         /// </summary>
-        public int Wight { get; private set; }
+        public int Width { get; private set; }
         /// <summary>
         /// Высота
         /// </summary>
@@ -30,13 +30,13 @@ namespace SeaBattle.Models
         /// <summary>
         /// Создает игровое поле
         /// </summary>
-        /// <param name="wight">ширина поля</param>
+        /// <param name="width">ширина поля</param>
         /// <param name="height">высота поля</param>
-        public GameBoard(int wight, int height)
+        public GameBoard(int width, int height)
         {
-            if (wight <= 0 ||  height <= 0)
+            if (width <= 0 ||  height <= 0)
                 throw new System.ArgumentException("Размеры поля должны быть больше 0");
-            Wight = wight;
+            Width = width;
             Height = height;
             Ships = new List<Ship>();
             Initialize();
@@ -46,10 +46,10 @@ namespace SeaBattle.Models
         /// </summary>
         public void Initialize()
         {
-            Cells = new Cell[Height, Wight];
+            Cells = new Cell[Height, Width];
             for (int y = 0; y < Height; y++)
             {
-                for (int x = 0; x < Wight; x++)
+                for (int x = 0; x < Width; x++)
                 {
                     Cells[y,x] = new Cell(x, y);
                 }
@@ -63,7 +63,7 @@ namespace SeaBattle.Models
         /// <returns>клетка или null, если координаты не верны</returns>
         public Cell GetCell(int x, int y)
         {
-            if (x < 0 || x >= Wight || y < 0 || y>= Height)
+            if (x < 0 || x >= Width || y < 0 || y>= Height)
                 return null;
             return Cells[x, y];
         }
