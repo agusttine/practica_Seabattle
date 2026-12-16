@@ -26,22 +26,19 @@ namespace SeaBattle.GameLogic
                 return "Неверные координаты.";
 
             if (cell.HasReef)
-                return "Попадание в риф! Стрелять сюда нельзя.";
+                return "Попадание в риф! Выстрел не засчитан.";
 
             if (cell.isShot)
                 return "В эту клетку уже стреляли.";
 
             cell.isShot = true;
 
-            // Попадание на мину
             if (cell.HasMine)
-                return "БА-БАХ! Мина взорвалась!";
+                return "БА-БАХ! Мина сработала!";
 
-            // Промах
             if (!cell.HasShip)
                 return "Промах!";
 
-            // Попадание в корабль
             cell.Ship.TakeDamage();
 
             if (cell.Ship.IsDestroyed)

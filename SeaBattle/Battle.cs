@@ -1,13 +1,11 @@
 ﻿using SeaBattle.GameLogic;
 using SeaBattle.Models;
+using SeaBattle.SaveSystem;
+using SeaBattle.Audio;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.IO;
 using System.Windows.Forms;
 
 namespace SeaBattle
@@ -16,53 +14,49 @@ namespace SeaBattle
     {
         private GameManager game;
         private AutomaticPlacement automaticPlacement;
+        private ManualPlacement manualPlacement;
+
         private bool playerTurn;
-        public Battle()
+        private bool manualMode;
+
+        private List<Ship> shipsToPlace;
+        private int currentShipIndex;
+        private ShipDirection currentDirection;
+
+        private int modeIndex;
+        private int difficultyIndex;
+
+        private SaveManager saveManager = new SaveManager();
+        private SoundManager soundManager = new SoundManager();
+
+        public Battle(int modeIndex, int difficultyIndex)
         {
             InitializeComponent();
+
+            this.modeIndex = modeIndex;
+            this.difficultyIndex = difficultyIndex;
+
             automaticPlacement = new AutomaticPlacement();
+            manualPlacement = new ManualPlacement();
 
-            // Настройка списков
-            if (modeBox.Items.Count == 0)
-            {
-                modeBox.Items.Add("Классический");
-                modeBox.Items.Add("Расширенный");
-            }
+            currentDirection = ShipDirection.Horizontal;
+            manualMode = false;
 
-            if (difficultyBox.Items.Count == 0)
-            {
-                difficultyBox.Items.Add("Лёгкая");
-                difficultyBox.Items.Add("Средняя");
-                difficultyBox.Items.Add("Сложная");
-            }
-
-            modeBox.DropDownStyle = ComboBoxStyle.DropDownList;
-            difficultyBox.DropDownStyle = ComboBoxStyle.DropDownList;
-
-            if (modeBox.SelectedIndex == -1)
-                modeBox.SelectedIndex = 0;
-
-            if (difficultyBox.SelectedIndex == -1)
-                difficultyBox.SelectedIndex = 0;
-
-            // Настройка таблиц
             ConfigureGrid(playerGrid);
             ConfigureGrid(computerGrid);
 
-            // Подключение кнопок
-            newGameButton.Click += NewGameButton_Click;
+            manualButton.Click += ManualButton_Click;
             autoButton.Click += AutoButton_Click;
+            saveButton.Click += SaveButton_Click;
 
-            modeBox.SelectedIndexChanged += ModeBox_SelectedIndexChanged;
-            difficultyBox.SelectedIndexChanged += DifficultyBox_SelectedIndexChanged;
-
+            playerGrid.CellMouseClick += PlayerGrid_CellMouseClick;
             computerGrid.CellMouseClick += ComputerGrid_CellMouseClick;
 
-            manualButton.Enabled = false;
             saveButton.Enabled = false;
 
             StartNewGame();
         }
+
         /// <summary>
         /// Настраивает таблицу игрового поля.
         /// </summary>
@@ -128,16 +122,25 @@ namespace SeaBattle
         }
 
         /// <summary>
-        /// Начинает новую игру.
+        /// Начинает новую игру с настройками из стартового меню.
         /// </summary>
         private void StartNewGame()
         {
+            saveButton.Enabled = false;
+
             game = new GameManager();
 
-            if (modeBox.SelectedIndex == 1)
-                game.SetGameMode(GameMode.Extended);
+            manualMode = false;
+            playerTurn = true;
+
+            if (modeIndex == 0)
+                game.Settings.SetClassicMode();
+            else if (modeIndex == 1)
+                game.Settings.SetExtendedMode();
             else
-                game.SetGameMode(GameMode.Classic);
+                game.Settings.SetMinesAndReefsMode();
+
+            game.SetGameMode(game.Settings.Mode);
 
             SetDifficulty();
 
@@ -160,12 +163,29 @@ namespace SeaBattle
                 return;
             }
 
+            if (game.Settings.Mode == GameMode.MinesAndReefs)
+            {
+                bool playerHazards =
+                    game.PlayerBoard.PlaceRandomMinesAndReefs(10, 15);
+
+                bool computerHazards =
+                    game.ComputerBoard.PlaceRandomMinesAndReefs(10, 15);
+
+                if (!playerHazards || !computerHazards)
+                {
+                    MessageBox.Show("Не удалось разместить мины и рифы.");
+                    return;
+                }
+            }
+
             playerTurn = true;
 
             RenderBoards();
 
             statusLabel.Text =
                 "Ваш ход. Выберите клетку противника.";
+
+            saveButton.Enabled = true;
         }
 
         /// <summary>
@@ -173,9 +193,9 @@ namespace SeaBattle
         /// </summary>
         private void SetDifficulty()
         {
-            if (difficultyBox.SelectedIndex == 1)
+            if (difficultyIndex == 1)
                 game.SetDifficulty(Difficulty.Medium);
-            else if (difficultyBox.SelectedIndex == 2)
+            else if (difficultyIndex == 2)
                 game.SetDifficulty(Difficulty.Hard);
             else
                 game.SetDifficulty(Difficulty.Easy);
@@ -206,7 +226,19 @@ namespace SeaBattle
                     view.Style.BackColor = Color.LightBlue;
                     view.Style.ForeColor = Color.Black;
 
-                    if (cell.HasShip && !cell.isShot)
+                    if (cell.HasReef)
+                    {
+                        view.Value = "♟";
+                        view.Style.BackColor = Color.DarkGreen;
+                        view.Style.ForeColor = Color.White;
+                    }
+                    else if (cell.HasMine)
+                    {
+                        view.Value = "●";
+                        view.Style.BackColor = Color.DarkOrange;
+                        view.Style.ForeColor = Color.White;
+                    }
+                    else if (cell.HasShip && !cell.isShot)
                     {
                         view.Value = "■";
                         view.Style.BackColor = Color.Gray;
@@ -241,7 +273,19 @@ namespace SeaBattle
                     view.Style.BackColor = Color.LightBlue;
                     view.Style.ForeColor = Color.Black;
 
-                    if (cell.isShot && cell.HasShip)
+                    if (cell.isShot && cell.HasReef)
+                    {
+                        view.Value = "♟";
+                        view.Style.BackColor = Color.DarkGreen;
+                        view.Style.ForeColor = Color.White;
+                    }
+                    else if (cell.isShot && cell.HasMine)
+                    {
+                        view.Value = "●";
+                        view.Style.BackColor = Color.DarkOrange;
+                        view.Style.ForeColor = Color.White;
+                    }
+                    else if (cell.isShot && cell.HasShip)
                     {
                         view.Value = "X";
                         view.Style.BackColor = Color.IndianRed;
@@ -259,13 +303,92 @@ namespace SeaBattle
         }
 
         /// <summary>
+        /// Обрабатывает нажатие на поле игрока.
+        /// </summary>
+        private void PlayerGrid_CellMouseClick(
+            object sender,
+            DataGridViewCellMouseEventArgs e)
+        {
+            if (!manualMode)
+                return;
+
+            if (e.RowIndex < 0 || e.ColumnIndex < 0)
+                return;
+
+            if (e.Button == MouseButtons.Right)
+            {
+                ChangeShipDirection();
+
+                string direction =
+                    currentDirection == ShipDirection.Horizontal
+                    ? "горизонтальное"
+                    : "вертикальное";
+
+                statusLabel.Text =
+                    "Направление изменено: " + direction;
+
+                return;
+            }
+
+            if (e.Button != MouseButtons.Left)
+                return;
+
+            if (currentShipIndex >= shipsToPlace.Count)
+                return;
+
+            int x = e.ColumnIndex;
+            int y = e.RowIndex;
+
+            Ship ship = shipsToPlace[currentShipIndex];
+
+            bool placed = manualPlacement.PlaceShip(
+                game.PlayerBoard,
+                ship,
+                x,
+                y,
+                currentDirection);
+
+            if (!placed)
+            {
+                statusLabel.Text =
+                    "Нельзя разместить корабль здесь!";
+
+                return;
+            }
+
+            currentShipIndex++;
+
+            RenderBoards();
+
+            if (currentShipIndex >= shipsToPlace.Count)
+            {
+                FinishManualPlacement();
+                return;
+            }
+
+            string directionText =
+                currentDirection == ShipDirection.Horizontal
+                ? "горизонтально"
+                : "вертикально";
+
+            statusLabel.Text =
+                "Разместите корабль размером "
+                + shipsToPlace[currentShipIndex].Size
+                + " клеток. Направление: "
+                + directionText
+                + ". Правая кнопка мыши — изменить направление.";
+        }
+
+        /// <summary>
         /// Обрабатывает нажатие на поле противника.
         /// </summary>
-
         private void ComputerGrid_CellMouseClick(
             object sender,
             DataGridViewCellMouseEventArgs e)
         {
+            if (game == null || manualMode || !playerTurn)
+                return;
+
             if (e.RowIndex < 0 || e.ColumnIndex < 0)
                 return;
 
@@ -287,7 +410,17 @@ namespace SeaBattle
                 return;
             }
 
+            soundManager.PlayShot();
+
             string result = game.PlayerShoot(x, y);
+
+            if (result == "Промах!")
+                soundManager.PlayMiss();
+            else if (result.Contains("уничтож") ||
+                     result.Contains("потоп"))
+                soundManager.PlayDestroy();
+            else
+                soundManager.PlayHit();
 
             RenderBoards();
 
@@ -306,13 +439,13 @@ namespace SeaBattle
             }
         }
 
-
         /// <summary>
         /// Выполняет ход компьютера.
         /// </summary>
         private void ComputerTurn()
         {
             int attempts = 0;
+
             int maxAttempts =
                 game.PlayerBoard.Width * game.PlayerBoard.Height;
 
@@ -320,7 +453,17 @@ namespace SeaBattle
             {
                 attempts++;
 
+                soundManager.PlayShot();
+
                 string result = game.ComputerShoot();
+
+                if (result == "Промах!")
+                    soundManager.PlayMiss();
+                else if (result.Contains("уничтож") ||
+                         result.Contains("потоп"))
+                    soundManager.PlayDestroy();
+                else if (result != "Нет доступных клеток.")
+                    soundManager.PlayHit();
 
                 RenderBoards();
 
@@ -333,14 +476,18 @@ namespace SeaBattle
                 if (result == "Промах!")
                 {
                     playerTurn = true;
-                    statusLabel.Text = "Компьютер промахнулся. Ваш ход.";
+                    statusLabel.Text =
+                        "Компьютер промахнулся. Ваш ход.";
+
                     return;
                 }
 
                 if (result == "Нет доступных клеток.")
                 {
                     playerTurn = true;
-                    statusLabel.Text = "Компьютер больше не может стрелять.";
+                    statusLabel.Text =
+                        "Компьютер больше не может стрелять.";
+
                     return;
                 }
             }
@@ -353,6 +500,11 @@ namespace SeaBattle
         {
             playerTurn = false;
 
+            if (game.Winner == "Игрок")
+                soundManager.PlayWin();
+            else
+                soundManager.PlayLose();
+
             statusLabel.Text = "Победитель: " + game.Winner;
 
             MessageBox.Show(
@@ -360,30 +512,260 @@ namespace SeaBattle
                 "Морской бой");
         }
 
-        private void NewGameButton_Click(object sender, EventArgs e)
+        /// <summary>
+        /// Начинает ручную расстановку кораблей.
+        /// </summary>
+        private void ManualButton_Click(object sender, EventArgs e)
         {
-            StartNewGame();
+            game = new GameManager();
+
+            if (modeIndex == 0)
+                game.SetGameMode(GameMode.Classic);
+            else if (modeIndex == 1)
+                game.SetGameMode(GameMode.Extended);
+            else
+                game.SetGameMode(GameMode.MinesAndReefs);
+
+            SetDifficulty();
+
+            int size = game.Settings.BoardWidth;
+
+            CreateBoardGrid(playerGrid, size);
+            CreateBoardGrid(computerGrid, size);
+
+            game.PlayerBoard.Clear();
+
+            shipsToPlace = new List<Ship>();
+
+            foreach (int shipSize in game.Settings.ShipSizes)
+            {
+                shipsToPlace.Add(new Ship("Корабль", shipSize));
+            }
+
+            currentShipIndex = 0;
+            currentDirection = ShipDirection.Horizontal;
+            manualMode = true;
+
+            saveButton.Enabled = false;
+            playerTurn = false;
+
+            statusLabel.Text =
+                "Ручная расстановка. Первый корабль: "
+                + shipsToPlace[currentShipIndex].Size
+                + " клеток. Направление: горизонтальное.";
+
+            RenderBoards();
         }
 
+        /// <summary>
+        /// Выполняет автоматическую расстановку.
+        /// </summary>
         private void AutoButton_Click(object sender, EventArgs e)
         {
             StartNewGame();
-            statusLabel.Text = "Корабли расставлены автоматически.";
+
+            statusLabel.Text =
+                "Корабли расставлены автоматически.";
         }
 
-        private void ModeBox_SelectedIndexChanged(object sender, EventArgs e)
+        /// <summary>
+        /// Завершает ручную расстановку.
+        /// </summary>
+        private void FinishManualPlacement()
         {
-            if (modeBox.SelectedIndex >= 0)
-                StartNewGame();
-        }
+            bool computerPlaced = automaticPlacement.PlaceAllShips(
+                game.ComputerBoard,
+                game.Settings.ShipSizes);
 
-        private void DifficultyBox_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            if (game != null)
+            if (!computerPlaced)
             {
-                SetDifficulty();
-                statusLabel.Text = "Сложность изменена.";
+                MessageBox.Show(
+                    "Не удалось расставить корабли компьютера.");
+
+                manualMode = true;
+                return;
             }
+
+            if (game.Settings.Mode == GameMode.MinesAndReefs)
+            {
+                bool playerHazards =
+                    game.PlayerBoard.PlaceRandomMinesAndReefs(10, 15);
+
+                bool computerHazards =
+                    game.ComputerBoard.PlaceRandomMinesAndReefs(10, 15);
+
+                if (!playerHazards || !computerHazards)
+                {
+                    MessageBox.Show(
+                        "Не удалось разместить мины и рифы.");
+
+                    manualMode = true;
+                    return;
+                }
+            }
+
+            manualMode = false;
+            playerTurn = true;
+
+            saveButton.Enabled = true;
+
+            RenderBoards();
+
+            statusLabel.Text =
+                "Все корабли размещены. Ваш ход!";
+        }
+
+        /// <summary>
+        /// Сохраняет текущую игру в JSON или XML.
+        /// </summary>
+        private void SaveButton_Click(object sender, EventArgs e)
+        {
+            if (game == null || manualMode)
+                return;
+
+            SaveFileDialog dialog = new SaveFileDialog();
+
+            dialog.Filter =
+                "JSON файлы (*.json)|*.json|XML файлы (*.xml)|*.xml";
+
+            dialog.FilterIndex = 1;
+            dialog.DefaultExt = "json";
+            dialog.AddExtension = true;
+            dialog.FileName = "SeaBattleSave";
+
+            if (dialog.ShowDialog() != DialogResult.OK)
+                return;
+
+            try
+            {
+                SaveData data =
+                    saveManager.CreateSaveData(game, playerTurn);
+
+                if (dialog.FilterIndex == 1)
+                    saveManager.SaveJson(data, dialog.FileName);
+                else
+                    saveManager.SaveXml(data, dialog.FileName);
+
+                MessageBox.Show(
+                    "Игра успешно сохранена.",
+                    "Морской бой");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Не удалось сохранить игру: " + ex.Message,
+                    "Ошибка сохранения");
+            }
+        }
+
+        /// <summary>
+        /// Загружает игру из файла, выбранного в стартовом меню.
+        /// </summary>
+        public void OpenLoadDialog(string fileName)
+        {
+            try
+            {
+                SaveData data;
+
+                string extension =
+                    Path.GetExtension(fileName).ToLower();
+
+                if (extension == ".json")
+                    data = saveManager.LoadJson(fileName);
+                else if (extension == ".xml")
+                    data = saveManager.LoadXml(fileName);
+                else
+                {
+                    MessageBox.Show(
+                        "Выбран неподдерживаемый формат файла.");
+
+                    return;
+                }
+
+                if (data == null ||
+                    data.BoardWidth <= 0 ||
+                    data.BoardHeight <= 0 ||
+                    data.PlayerCells == null ||
+                    data.ComputerCells == null)
+                {
+                    MessageBox.Show(
+                        "Файл сохранения повреждён или заполнен неверно.");
+
+                    return;
+                }
+
+                if (data.GameMode < 0 || data.GameMode > 2 ||
+                    data.Difficulty < 0 || data.Difficulty > 2)
+                {
+                    MessageBox.Show(
+                        "Некорректные настройки сохранения.");
+
+                    return;
+                }
+
+                modeIndex = data.GameMode;
+                difficultyIndex = data.Difficulty;
+
+                GameBoard playerBoard = saveManager.RestoreBoard(
+                    data.BoardWidth,
+                    data.BoardHeight,
+                    data.PlayerCells);
+
+                GameBoard computerBoard = saveManager.RestoreBoard(
+                    data.BoardWidth,
+                    data.BoardHeight,
+                    data.ComputerCells);
+
+                game.SetGameMode((GameMode)data.GameMode);
+                game.SetDifficulty((Difficulty)data.Difficulty);
+
+                game.RestoreState(
+                    playerBoard,
+                    computerBoard,
+                    data.GameOver,
+                    data.Winner);
+
+                playerTurn = data.PlayerTurn;
+                manualMode = false;
+
+                CreateBoardGrid(playerGrid, data.BoardWidth);
+                CreateBoardGrid(computerGrid, data.BoardWidth);
+
+                RenderBoards();
+
+                saveButton.Enabled = !game.GameOver;
+
+                if (game.GameOver)
+                    statusLabel.Text =
+                        "Игра завершена. Победитель: " + game.Winner;
+                else if (playerTurn)
+                    statusLabel.Text =
+                        "Игра загружена. Ваш ход.";
+                else
+                    statusLabel.Text =
+                        "Игра загружена. Ход компьютера.";
+
+                MessageBox.Show(
+                    "Игра успешно загружена.",
+                    "Морской бой");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Не удалось загрузить игру: " + ex.Message,
+                    "Ошибка загрузки");
+            }
+        }
+
+        /// <summary>
+        /// Меняет направление ручной расстановки.
+        /// </summary>
+        private void ChangeShipDirection()
+        {
+            if (currentDirection == ShipDirection.Horizontal)
+                currentDirection = ShipDirection.Vertical;
+            else
+                currentDirection = ShipDirection.Horizontal;
         }
     }
 }

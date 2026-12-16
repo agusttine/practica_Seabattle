@@ -22,14 +22,15 @@ namespace SeaBattle.AI
         }
 
         /// <summary>
-        /// Выбирает клетку для выстрела в зависимости от сложности.
+        /// Выбирает клетку для выстрела.
         /// </summary>
         public int[] GetShot(GameBoard board, Difficulty difficulty)
         {
             if (board == null)
                 return null;
 
-            if (targetCells.Count > 0)
+            // Средняя и сложная сложности используют поиск корабля
+            if (difficulty != Difficulty.Easy && targetCells.Count > 0)
             {
                 int[] target = GetTargetShot(board);
 
@@ -37,14 +38,16 @@ namespace SeaBattle.AI
                     return target;
             }
 
+            // Сложная сложность использует вероятностный поиск
             if (difficulty == Difficulty.Hard)
-                return GetHardShot(board);
+                return GetProbabilityShot(board);
 
+            // Лёгкая и средняя сложности
             return GetRandomShot(board);
         }
 
         /// <summary>
-        /// Выбирает случайную непроверенную клетку.
+        /// Выбирает случайную доступную клетку.
         /// </summary>
         public int[] GetRandomShot(GameBoard board)
         {
@@ -54,8 +57,12 @@ namespace SeaBattle.AI
             {
                 for (int x = 0; x < board.Width; x++)
                 {
-                    if (!board.Cells[y, x].isShot)
+                    Cell cell = board.Cells[y, x];
+
+                    if (!cell.isShot && !cell.HasReef)
+                    {
                         availableCells.Add(new int[] { x, y });
+                    }
                 }
             }
 
@@ -66,37 +73,55 @@ namespace SeaBattle.AI
         }
 
         /// <summary>
-        /// Выбирает клетку с наибольшим количеством непроверенных соседей.
+        /// Рассчитывает вероятность расположения оставшихся кораблей.
         /// </summary>
-        private int[] GetHardShot(GameBoard board)
+        private int[] GetProbabilityShot(GameBoard board)
         {
-            List<int[]> bestCells = new List<int[]>();
+            int[,] probability = new int[board.Height, board.Width];
+
+            // Проверяем все оставшиеся корабли
+            foreach (Ship ship in board.Ships)
+            {
+                if (ship.IsDestroyed)
+                    continue;
+
+                // Проверяем горизонтальные размещения
+                for (int y = 0; y < board.Height; y++)
+                {
+                    for (int x = 0; x < board.Width; x++)
+                    {
+                        AddPlacementProbability(
+                            board, ship, x, y, true, probability);
+                    }
+                }
+
+                // Проверяем вертикальные размещения
+                if (ship.Size > 1)
+                {
+                    for (int y = 0; y < board.Height; y++)
+                    {
+                        for (int x = 0; x < board.Width; x++)
+                        {
+                            AddPlacementProbability(
+                                board, ship, x, y, false, probability);
+                        }
+                    }
+                }
+            }
+
             int bestScore = -1;
+            List<int[]> bestCells = new List<int[]>();
 
             for (int y = 0; y < board.Height; y++)
             {
                 for (int x = 0; x < board.Width; x++)
                 {
-                    if (board.Cells[y, x].isShot)
+                    Cell cell = board.Cells[y, x];
+
+                    if (cell.isShot || cell.HasReef)
                         continue;
 
-                    int score = 0;
-
-                    if (board.GetCell(x - 1, y) != null &&
-                        !board.GetCell(x - 1, y).isShot)
-                        score++;
-
-                    if (board.GetCell(x + 1, y) != null &&
-                        !board.GetCell(x + 1, y).isShot)
-                        score++;
-
-                    if (board.GetCell(x, y - 1) != null &&
-                        !board.GetCell(x, y - 1).isShot)
-                        score++;
-
-                    if (board.GetCell(x, y + 1) != null &&
-                        !board.GetCell(x, y + 1).isShot)
-                        score++;
+                    int score = probability[y, x];
 
                     if (score > bestScore)
                     {
@@ -114,7 +139,125 @@ namespace SeaBattle.AI
             if (bestCells.Count == 0)
                 return null;
 
+            // Если подходящих размещений не найдено,
+            // выбираем случайную доступную клетку
+            if (bestScore <= 0)
+                return GetRandomShot(board);
+
             return bestCells[random.Next(bestCells.Count)];
+        }
+
+        /// <summary>
+        /// Проверяет возможное расположение корабля
+        /// и увеличивает вероятность его клеток.
+        /// </summary>
+        private void AddPlacementProbability(
+            GameBoard board,
+            Ship ship,
+            int startX,
+            int startY,
+            bool horizontal,
+            int[,] probability)
+        {
+            List<Cell> knownHits = new List<Cell>();
+
+            // Находим уже обнаруженные части этого корабля
+            for (int y = 0; y < board.Height; y++)
+            {
+                for (int x = 0; x < board.Width; x++)
+                {
+                    Cell cell = board.Cells[y, x];
+
+                    if (cell.isShot &&
+                        cell.HasShip &&
+                        cell.Ship == ship)
+                    {
+                        knownHits.Add(cell);
+                    }
+                }
+            }
+
+            bool valid = true;
+
+            // Проверяем каждую клетку предполагаемого корабля
+            for (int i = 0; i < ship.Size; i++)
+            {
+                int x = startX;
+                int y = startY;
+
+                if (horizontal)
+                    x += i;
+                else
+                    y += i;
+
+                if (x < 0 || x >= board.Width ||
+                    y < 0 || y >= board.Height)
+                {
+                    valid = false;
+                    break;
+                }
+
+                Cell cell = board.GetCell(x, y);
+
+                if (cell.HasReef)
+                {
+                    valid = false;
+                    break;
+                }
+
+                // Нельзя размещать корабль на уже проверенной клетке,
+                // кроме обнаруженной части этого же корабля
+                if (cell.isShot &&
+                    !(cell.HasShip && cell.Ship == ship))
+                {
+                    valid = false;
+                    break;
+                }
+            }
+
+            if (!valid)
+                return;
+
+            // Предполагаемое размещение должно включать
+            // все уже обнаруженные части корабля
+            foreach (Cell hit in knownHits)
+            {
+                bool found = false;
+
+                for (int i = 0; i < ship.Size; i++)
+                {
+                    int x = startX;
+                    int y = startY;
+
+                    if (horizontal)
+                        x += i;
+                    else
+                        y += i;
+
+                    if (hit.X == x && hit.Y == y)
+                    {
+                        found = true;
+                        break;
+                    }
+                }
+
+                if (!found)
+                    return;
+            }
+
+            // Увеличиваем вероятность каждой клетки размещения
+            for (int i = 0; i < ship.Size; i++)
+            {
+                int x = startX;
+                int y = startY;
+
+                if (horizontal)
+                    x += i;
+                else
+                    y += i;
+
+                probability[y, x]++;
+            }
         }
 
         /// <summary>
@@ -132,19 +275,27 @@ namespace SeaBattle.AI
         }
 
         /// <summary>
-        /// Возвращает следующую подходящую соседнюю клетку.
+        /// Возвращает следующую подходящую клетку.
         /// </summary>
         private int[] GetTargetShot(GameBoard board)
         {
             while (targetCells.Count > 0)
             {
                 int index = targetCells.Count - 1;
-                int[] cell = targetCells[index];
+                int[] coordinates = targetCells[index];
 
                 targetCells.RemoveAt(index);
 
-                if (!board.Cells[cell[1], cell[0]].isShot)
-                    return cell;
+                Cell cell = board.GetCell(
+                    coordinates[0],
+                    coordinates[1]);
+
+                if (cell != null &&
+                    !cell.isShot &&
+                    !cell.HasReef)
+                {
+                    return coordinates;
+                }
             }
 
             return null;
@@ -157,7 +308,7 @@ namespace SeaBattle.AI
         {
             Cell cell = board.GetCell(x, y);
 
-            if (cell == null || cell.isShot)
+            if (cell == null || cell.isShot || cell.HasReef)
                 return;
 
             foreach (int[] target in targetCells)

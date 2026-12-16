@@ -15,12 +15,6 @@ namespace SeaBattle.GameLogic
         /// <summary>
         /// Проверяет, можно ли разместить корабль.
         /// </summary>
-        /// <param name="board">Игровое поле.</param>
-        /// <param name="ship">Размещаемый корабль.</param>
-        /// <param name="x">Начальная координата X.</param>
-        /// <param name="y">Начальная координата Y.</param>
-        /// <param name="direction">Направление корабля.</param>
-        /// <returns>True, если размещение возможно.</returns>
         public bool CanPlaceShip(GameBoard board, Ship ship,
             int x, int y, ShipDirection direction)
         {
@@ -28,6 +22,10 @@ namespace SeaBattle.GameLogic
                 return false;
 
             if (ship.Size <= 0)
+                return false;
+
+            if (direction != ShipDirection.Horizontal &&
+                direction != ShipDirection.Vertical)
                 return false;
 
             for (int i = 0; i < ship.Size; i++)
@@ -48,9 +46,16 @@ namespace SeaBattle.GameLogic
                 {
                     for (int dx = -1; dx <= 1; dx++)
                     {
-                        Cell cell = board.GetCell(cellX + dx, cellY + dy);
+                        int checkX = cellX + dx;
+                        int checkY = cellY + dy;
 
-                        if (cell != null && cell.HasShip)
+                        if (checkX < 0 || checkX >= board.Width ||
+                            checkY < 0 || checkY >= board.Height)
+                            continue;
+
+                        Cell cell = board.GetCell(checkX, checkY);
+
+                        if (cell.HasShip || cell.HasMine || cell.HasReef)
                             return false;
                     }
                 }
@@ -62,12 +67,6 @@ namespace SeaBattle.GameLogic
         /// <summary>
         /// Размещает корабль на игровом поле.
         /// </summary>
-        /// <param name="board">Игровое поле.</param>
-        /// <param name="ship">Размещаемый корабль.</param>
-        /// <param name="x">Начальная координата X.</param>
-        /// <param name="y">Начальная координата Y.</param>
-        /// <param name="direction">Направление корабля.</param>
-        /// <returns>True, если корабль успешно размещен.</returns>
         public bool PlaceShip(GameBoard board, Ship ship,
             int x, int y, ShipDirection direction)
         {
@@ -94,7 +93,8 @@ namespace SeaBattle.GameLogic
                 ship.Cells.Add(cell);
             }
 
-            board.Ships.Add(ship);
+            if (!board.Ships.Contains(ship))
+                board.Ships.Add(ship);
 
             return true;
         }

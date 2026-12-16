@@ -31,9 +31,6 @@ namespace SeaBattle.Models
             Initialize();
         }
 
-        /// <summary>
-        /// Создаёт клетки игрового поля.
-        /// </summary>
         public void Initialize()
         {
             Cells = new Cell[Height, Width];
@@ -47,9 +44,6 @@ namespace SeaBattle.Models
             }
         }
 
-        /// <summary>
-        /// Возвращает клетку по координатам.
-        /// </summary>
         public Cell GetCell(int x, int y)
         {
             if (x < 0 || x >= Width || y < 0 || y >= Height)
@@ -89,8 +83,45 @@ namespace SeaBattle.Models
         }
 
         /// <summary>
-        /// Подсчитывает количество непотопленных кораблей.
+        /// Случайно размещает мины и рифы.
         /// </summary>
+        public bool PlaceRandomMinesAndReefs(int mineCount, int reefCount)
+        {
+            Random random = new Random();
+
+            int minesPlaced = 0;
+            int reefsPlaced = 0;
+            int attempts = 0;
+            int maxAttempts = Width * Height * 10;
+
+            while (minesPlaced < mineCount && attempts < maxAttempts)
+            {
+                int x = random.Next(Width);
+                int y = random.Next(Height);
+
+                if (PlaceMine(x, y))
+                    minesPlaced++;
+
+                attempts++;
+            }
+
+            attempts = 0;
+
+            while (reefsPlaced < reefCount && attempts < maxAttempts)
+            {
+                int x = random.Next(Width);
+                int y = random.Next(Height);
+
+                if (PlaceReef(x, y))
+                    reefsPlaced++;
+
+                attempts++;
+            }
+
+            return minesPlaced == mineCount &&
+                   reefsPlaced == reefCount;
+        }
+
         public int GetAliveShipsCount()
         {
             int count = 0;
@@ -104,17 +135,11 @@ namespace SeaBattle.Models
             return count;
         }
 
-        /// <summary>
-        /// Проверяет, уничтожены ли все корабли.
-        /// </summary>
         public bool AreAllShipsDestroyed()
         {
             return Ships.Count > 0 && GetAliveShipsCount() == 0;
         }
 
-        /// <summary>
-        /// Очищает игровое поле.
-        /// </summary>
         public void Clear()
         {
             Ships.Clear();

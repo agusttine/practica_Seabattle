@@ -52,13 +52,26 @@ namespace SeaBattle.Models
         /// </summary>
         public void TakeDamage()
         {
-            if (Health >  0)
+            if (Health > 0)
                 Health--;
         }
         /// <summary>
-        /// Проверяет, уничтожен ли корабль
+        /// Восстанавливает здоровье корабля при загрузке игры.
         /// </summary>
-        /// <returns>истина, если корабль уничтожен</returns>
+        public void RestoreHealth(int health)
+        {
+            if (health < 0)
+                health = 0;
+
+            if (health > Size)
+                health = Size;
+
+            Health = health;
+        }
+
+        /// <summary>
+        /// Проверяет, уничтожен ли корабль.
+        /// </summary>
         public bool CheckDestroyed()
         {
             return IsDestroyed;

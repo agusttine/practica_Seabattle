@@ -14,7 +14,6 @@ namespace SeaBattle.GameLogic
     {
         private ShipPlacement placement;
         private Random random;
-
         public AutomaticPlacement()
         {
             placement = new ShipPlacement();
@@ -29,41 +28,56 @@ namespace SeaBattle.GameLogic
             if (board == null || shipSizes == null)
                 return false;
 
-            board.Clear();
-
-            foreach (int size in shipSizes)
+            for (int attempt = 0; attempt < 10; attempt++)
             {
-                bool placed = false;
+                board.Clear();
 
-                for (int i = 0; i < 1000; i++)
+                bool allPlaced = true;
+
+                foreach (int size in shipSizes)
                 {
-                    int x = random.Next(board.Width);
-                    int y = random.Next(board.Height);
-
-                    ShipDirection direction;
-
-                    if (random.Next(2) == 0)
-                        direction = ShipDirection.Horizontal;
-                    else
-                        direction = ShipDirection.Vertical;
-
-                    Ship ship = new Ship("Корабль", size);
-
-                    if (placement.PlaceShip(board, ship, x, y, direction))
+                    if (size <= 0)
                     {
-                        placed = true;
+                        board.Clear();
+                        return false;
+                    }
+
+                    bool placed = false;
+
+                    for (int i = 0; i < 1000; i++)
+                    {
+                        int x = random.Next(board.Width);
+                        int y = random.Next(board.Height);
+
+                        ShipDirection direction;
+
+                        if (random.Next(2) == 0)
+                            direction = ShipDirection.Horizontal;
+                        else
+                            direction = ShipDirection.Vertical;
+
+                        Ship ship = new Ship("Корабль", size);
+
+                        if (placement.PlaceShip(board, ship, x, y, direction))
+                        {
+                            placed = true;
+                            break;
+                        }
+                    }
+
+                    if (!placed)
+                    {
+                        allPlaced = false;
                         break;
                     }
                 }
 
-                if (!placed)
-                {
-                    board.Clear();
-                    return false;
-                }
+                if (allPlaced)
+                    return true;
             }
 
-            return true;
+            board.Clear();
+            return false;
         }
 
         /// <summary>
