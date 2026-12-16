@@ -7,15 +7,18 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using SeaBattle.Audio;
 
 namespace SeaBattle
 {
     public partial class StartForm : Form
     {
+        private SoundManager soundManager = new SoundManager();
+
         public StartForm()
         {
             InitializeComponent();
-
+            soundManager.PlayMusic();
             modeBox.Items.Add("Классический");
             modeBox.Items.Add("Расширенный");
             modeBox.Items.Add("Мины и рифы");
@@ -65,6 +68,7 @@ namespace SeaBattle
 
         private void exitButton_Click(object sender, EventArgs e)
         {
+            soundManager.StopMusic();
             Close();
         }
     }
