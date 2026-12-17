@@ -7,7 +7,6 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Media;
 
 namespace SeaBattle.Audio
 {
@@ -49,30 +48,30 @@ namespace SeaBattle.Audio
         // Фоновая музыка
         public void PlayMusic()
         {
-            string path = Path.Combine(
-                AppDomain.CurrentDomain.BaseDirectory,
-                soundFolder,
-                "more.wav");
+            //string path = Path.Combine(
+            //    AppDomain.CurrentDomain.BaseDirectory,
+            //    soundFolder,
+            //    "more.wav");
 
-            if (!File.Exists(path))
-            {
-                MessageBox.Show("Не найден файл:\n" + path);
-                return;
-            }
+            //if (!File.Exists(path))
+            //{
+            //    MessageBox.Show("Не найден файл:\n" + path);
+            //    return;
+            //}
 
-            if (musicPlayer != null)
-                return;
+            //if (musicPlayer != null)
+            //    return;
 
-            try
-            {
-                musicPlayer = new SoundPlayer(path);
-                musicPlayer.Load();
-                musicPlayer.PlayLooping();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Ошибка музыки: " + ex.Message);
-            }
+            //try
+            //{
+            //    musicPlayer = new SoundPlayer(path);
+            //    musicPlayer.Load();
+            //    musicPlayer.PlayLooping();
+            //}
+            //catch (Exception ex)
+            //{
+            //    MessageBox.Show("Ошибка музыки: " + ex.Message);
+            //}
         }
 
         // Остановка музыки

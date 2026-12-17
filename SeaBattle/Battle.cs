@@ -18,7 +18,7 @@ namespace SeaBattle
 
         private bool playerTurn;
         private bool manualMode;
-
+        private bool endGameShown;
         private List<Ship> shipsToPlace;
         private int currentShipIndex;
         private ShipDirection currentDirection;
@@ -33,6 +33,7 @@ namespace SeaBattle
         {
             InitializeComponent();
 
+            this.Resize += Battle_Resize;
             this.modeIndex = modeIndex;
             this.difficultyIndex = difficultyIndex;
 
@@ -52,9 +53,8 @@ namespace SeaBattle
             playerGrid.CellMouseClick += PlayerGrid_CellMouseClick;
             computerGrid.CellMouseClick += ComputerGrid_CellMouseClick;
 
-            saveButton.Enabled = false;
-
             StartNewGame();
+
         }
 
         /// <summary>
@@ -72,9 +72,12 @@ namespace SeaBattle
 
             grid.ReadOnly = true;
             grid.MultiSelect = false;
-            grid.RowHeadersVisible = true;
+            grid.RowHeadersVisible = false;
             grid.RowHeadersWidth = 40;
             grid.ColumnHeadersVisible = false;
+
+            grid.BorderStyle = BorderStyle.None;
+            grid.CellBorderStyle = DataGridViewCellBorderStyle.Single;
 
             grid.SelectionMode = DataGridViewSelectionMode.CellSelect;
             grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None;
@@ -119,6 +122,7 @@ namespace SeaBattle
                 grid.Rows[y].Height = 28;
                 grid.Rows[y].HeaderCell.Value = (y + 1).ToString();
             }
+            ResizeBothGrids();
         }
 
         /// <summary>
@@ -126,6 +130,8 @@ namespace SeaBattle
         /// </summary>
         private void StartNewGame()
         {
+            endGameShown = false;
+
             saveButton.Enabled = false;
 
             game = new GameManager();
@@ -297,7 +303,7 @@ namespace SeaBattle
                     }
                 }
             }
-
+            UpdateShipCounters();
             playerGrid.ClearSelection();
             computerGrid.ClearSelection();
         }
@@ -498,18 +504,32 @@ namespace SeaBattle
         /// </summary>
         private void EndGame()
         {
-            playerTurn = false;
+            if (!game.GameOver || endGameShown)
+                return;
+
+            endGameShown = true;
+
+            string message;
 
             if (game.Winner == "Игрок")
-                soundManager.PlayWin();
+                message = "Поздравляем! Ты победил!";
             else
-                soundManager.PlayLose();
+                message = "Ты проиграл! Компьютер победил.";
 
-            statusLabel.Text = "Победитель: " + game.Winner;
+            DialogResult result = MessageBox.Show(
+                message + "\n\nДа — новая игра.\nНет — вернуться в меню.",
+                "Конец игры",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Information);
 
-            MessageBox.Show(
-                "Победитель: " + game.Winner,
-                "Морской бой");
+            if (result == DialogResult.Yes)
+            {
+                StartNewGame();
+            }
+            else
+            {
+                Close();
+            }
         }
 
         /// <summary>
@@ -766,6 +786,47 @@ namespace SeaBattle
                 currentDirection = ShipDirection.Vertical;
             else
                 currentDirection = ShipDirection.Horizontal;
+        }
+        private void ResizeGameGrid(DataGridView grid)
+        {
+            if (grid.ColumnCount == 0 || grid.RowCount == 0)
+                return;
+
+            int cellWidth = grid.ClientSize.Width / grid.ColumnCount;
+            int cellHeight = grid.ClientSize.Height / grid.RowCount;
+
+            int cellSize = Math.Min(cellWidth, cellHeight);
+
+            if (cellSize <= 0)
+                return;
+
+            for (int i = 0; i < grid.ColumnCount; i++)
+            {
+                grid.Columns[i].Width = cellSize;
+            }
+
+            for (int i = 0; i < grid.RowCount; i++)
+            {
+                grid.Rows[i].Height = cellSize;
+            }
+        }
+        private void UpdateShipCounters()
+        {
+            playerShipsLabel.Text =
+                "Твои корабли (в полубах): " + game.PlayerBoard.GetAliveShipsCount();
+
+            computerShipsLabel.Text =
+                "Корабли противника (в палубах): " + game.ComputerBoard.GetAliveShipsCount();
+        }
+
+        private void ResizeBothGrids()
+        {
+            ResizeGameGrid(playerGrid);
+            ResizeGameGrid(computerGrid);
+        }
+        private void Battle_Resize(object sender, EventArgs e)
+        {
+            ResizeBothGrids();
         }
     }
 }
