@@ -30,87 +30,70 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(StartForm));
             this.newGameButton = new System.Windows.Forms.PictureBox();
-            this.exitButton = new System.Windows.Forms.Button();
-            this.loadButton = new System.Windows.Forms.Button();
-            this.difficultyBox = new System.Windows.Forms.ComboBox();
-            this.label2 = new System.Windows.Forms.Label();
-            this.modeBox = new System.Windows.Forms.ComboBox();
-            this.label1 = new System.Windows.Forms.Label();
+            this.loadButton = new System.Windows.Forms.PictureBox();
+            this.exitButton = new System.Windows.Forms.PictureBox();
+            this.settingsButton = new System.Windows.Forms.PictureBox();
             ((System.ComponentModel.ISupportInitialize)(this.newGameButton)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.loadButton)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.exitButton)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.settingsButton)).BeginInit();
             this.SuspendLayout();
             // 
             // newGameButton
             // 
+            this.newGameButton.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.newGameButton.BackColor = System.Drawing.Color.Transparent;
+            this.newGameButton.Cursor = System.Windows.Forms.Cursors.Hand;
             this.newGameButton.Image = ((System.Drawing.Image)(resources.GetObject("newGameButton.Image")));
-            this.newGameButton.Location = new System.Drawing.Point(36, 251);
+            this.newGameButton.Location = new System.Drawing.Point(43, 92);
             this.newGameButton.Name = "newGameButton";
-            this.newGameButton.Size = new System.Drawing.Size(225, 116);
+            this.newGameButton.Size = new System.Drawing.Size(228, 116);
             this.newGameButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.newGameButton.TabIndex = 19;
             this.newGameButton.TabStop = false;
             this.newGameButton.Click += new System.EventHandler(this.newGameButton_Click);
             // 
-            // exitButton
-            // 
-            this.exitButton.Location = new System.Drawing.Point(36, 417);
-            this.exitButton.Name = "exitButton";
-            this.exitButton.Size = new System.Drawing.Size(137, 38);
-            this.exitButton.TabIndex = 18;
-            this.exitButton.Text = "Выйти";
-            this.exitButton.UseVisualStyleBackColor = true;
-            this.exitButton.Click += new System.EventHandler(this.exitButton_Click);
-            // 
             // loadButton
             // 
-            this.loadButton.Location = new System.Drawing.Point(36, 373);
+            this.loadButton.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.loadButton.BackColor = System.Drawing.Color.Transparent;
+            this.loadButton.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.loadButton.Image = global::SeaBattle.Properties.Resources.image_18_12_26_12_52;
+            this.loadButton.Location = new System.Drawing.Point(43, 198);
             this.loadButton.Name = "loadButton";
-            this.loadButton.Size = new System.Drawing.Size(137, 38);
-            this.loadButton.TabIndex = 17;
-            this.loadButton.Text = "Загрузить";
-            this.loadButton.UseVisualStyleBackColor = true;
+            this.loadButton.Size = new System.Drawing.Size(228, 106);
+            this.loadButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.loadButton.TabIndex = 20;
+            this.loadButton.TabStop = false;
             this.loadButton.Click += new System.EventHandler(this.loadButton_Click);
             // 
-            // difficultyBox
+            // exitButton
             // 
-            this.difficultyBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.difficultyBox.FormattingEnabled = true;
-            this.difficultyBox.Location = new System.Drawing.Point(36, 218);
-            this.difficultyBox.Margin = new System.Windows.Forms.Padding(4);
-            this.difficultyBox.Name = "difficultyBox";
-            this.difficultyBox.Size = new System.Drawing.Size(258, 26);
-            this.difficultyBox.TabIndex = 16;
+            this.exitButton.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.exitButton.BackColor = System.Drawing.Color.Transparent;
+            this.exitButton.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.exitButton.Image = global::SeaBattle.Properties.Resources.image_18_12_26_12_52_1;
+            this.exitButton.Location = new System.Drawing.Point(43, 293);
+            this.exitButton.Name = "exitButton";
+            this.exitButton.Size = new System.Drawing.Size(228, 112);
+            this.exitButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.exitButton.TabIndex = 21;
+            this.exitButton.TabStop = false;
+            this.exitButton.Click += new System.EventHandler(this.exitButton_Click);
             // 
-            // label2
+            // settingsButton
             // 
-            this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(30, 186);
-            this.label2.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(88, 18);
-            this.label2.TabIndex = 15;
-            this.label2.Text = "Сложность";
-            // 
-            // modeBox
-            // 
-            this.modeBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.modeBox.FormattingEnabled = true;
-            this.modeBox.Location = new System.Drawing.Point(36, 152);
-            this.modeBox.Margin = new System.Windows.Forms.Padding(4);
-            this.modeBox.Name = "modeBox";
-            this.modeBox.Size = new System.Drawing.Size(258, 26);
-            this.modeBox.TabIndex = 14;
-            // 
-            // label1
-            // 
-            this.label1.AutoSize = true;
-            this.label1.Font = new System.Drawing.Font("Arial", 11.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.label1.Location = new System.Drawing.Point(30, 120);
-            this.label1.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(52, 17);
-            this.label1.TabIndex = 13;
-            this.label1.Text = "Режим";
+            this.settingsButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.settingsButton.BackColor = System.Drawing.Color.Transparent;
+            this.settingsButton.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.settingsButton.Image = global::SeaBattle.Properties.Resources.settings;
+            this.settingsButton.Location = new System.Drawing.Point(599, 406);
+            this.settingsButton.Name = "settingsButton";
+            this.settingsButton.Size = new System.Drawing.Size(111, 96);
+            this.settingsButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.settingsButton.TabIndex = 22;
+            this.settingsButton.TabStop = false;
+            this.settingsButton.Click += new System.EventHandler(this.settingsButton_Click);
             // 
             // StartForm
             // 
@@ -119,13 +102,10 @@
             this.BackgroundImage = global::SeaBattle.Properties.Resources.startbattle;
             this.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
             this.ClientSize = new System.Drawing.Size(722, 514);
-            this.Controls.Add(this.newGameButton);
+            this.Controls.Add(this.settingsButton);
             this.Controls.Add(this.exitButton);
             this.Controls.Add(this.loadButton);
-            this.Controls.Add(this.difficultyBox);
-            this.Controls.Add(this.label2);
-            this.Controls.Add(this.modeBox);
-            this.Controls.Add(this.label1);
+            this.Controls.Add(this.newGameButton);
             this.Font = new System.Drawing.Font("Microsoft Sans Serif", 11.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
@@ -134,19 +114,18 @@
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Добро пожаловать в Морской бой!";
             ((System.ComponentModel.ISupportInitialize)(this.newGameButton)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.loadButton)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.exitButton)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.settingsButton)).EndInit();
             this.ResumeLayout(false);
-            this.PerformLayout();
 
         }
 
         #endregion
 
         private System.Windows.Forms.PictureBox newGameButton;
-        private System.Windows.Forms.Button exitButton;
-        private System.Windows.Forms.Button loadButton;
-        private System.Windows.Forms.ComboBox difficultyBox;
-        private System.Windows.Forms.Label label2;
-        private System.Windows.Forms.ComboBox modeBox;
-        private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.PictureBox loadButton;
+        private System.Windows.Forms.PictureBox exitButton;
+        private System.Windows.Forms.PictureBox settingsButton;
     }
 }

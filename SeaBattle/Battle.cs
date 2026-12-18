@@ -566,7 +566,7 @@ namespace SeaBattle
             currentDirection = ShipDirection.Horizontal;
             manualMode = true;
 
-            saveButton.Enabled = false;
+            manualButton.Enabled = false;
             playerTurn = false;
 
             statusLabel.Text =
@@ -813,7 +813,7 @@ namespace SeaBattle
         private void UpdateShipCounters()
         {
             playerShipsLabel.Text =
-                "Твои корабли (в полубах): " + game.PlayerBoard.GetAliveShipsCount();
+                "Твои корабли (в палубах): " + game.PlayerBoard.GetAliveShipsCount();
 
             computerShipsLabel.Text =
                 "Корабли противника (в палубах): " + game.ComputerBoard.GetAliveShipsCount();

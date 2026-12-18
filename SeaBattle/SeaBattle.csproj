@@ -57,6 +57,7 @@
     </Compile>
     <Compile Include="GameLogic\AutoPlacement.cs" />
     <Compile Include="GameLogic\GameManager.cs" />
+    <Compile Include="GameOptions.cs" />
     <Compile Include="GameLogic\ManualPlacement.cs" />
     <Compile Include="GameLogic\ShipPlacement.cs" />
     <Compile Include="GameLogic\Shooting.cs" />
@@ -69,6 +70,12 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="SaveSystem\SaveData.cs" />
     <Compile Include="SaveSystem\SaveManager.cs" />
+    <Compile Include="SettingsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SettingsForm.Designer.cs">
+      <DependentUpon>SettingsForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="StartForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -88,6 +95,9 @@
       <DependentUpon>Resources.resx</DependentUpon>
       <DesignTime>True</DesignTime>
     </Compile>
+    <EmbeddedResource Include="SettingsForm.resx">
+      <DependentUpon>SettingsForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="StartForm.resx">
       <DependentUpon>StartForm.cs</DependentUpon>
     </EmbeddedResource>
@@ -108,6 +118,16 @@
   <ItemGroup>
     <None Include="Resources\startbattle.png" />
     <None Include="Resources\battle.png" />
+    <None Include="Resources\image-18-12-26-12-52.png" />
+    <None Include="Resources\image-18-12-26-12-52-1.png" />
+    <None Include="Resources\image-18-12-26-12-52-2.png" />
+    <None Include="Resources\image-18-12-26-12-52-3.png" />
+    <None Include="Resources\image-18-12-26-12-52-4.png" />
+    <None Include="Resources\left_right.png" />
+    <None Include="Resources\back.png" />
+    <None Include="Resources\back-edited.png" />
+    <None Include="Resources\right.png" />
+    <None Include="Resources\settings.png" />
     <Content Include="Sounds\more.wav">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>

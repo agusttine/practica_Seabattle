@@ -19,23 +19,13 @@ namespace SeaBattle
         {
             InitializeComponent();
             soundManager.PlayMusic();
-            modeBox.Items.Add("Классический");
-            modeBox.Items.Add("Расширенный");
-            modeBox.Items.Add("Мины и рифы");
-
-            difficultyBox.Items.Add("Лёгкая");
-            difficultyBox.Items.Add("Средняя");
-            difficultyBox.Items.Add("Сложная");
-
-            modeBox.SelectedIndex = 0;
-            difficultyBox.SelectedIndex = 0;
         }
 
         private void newGameButton_Click(object sender, EventArgs e)
         {
             Battle battle = new Battle(
-                modeBox.SelectedIndex,
-                difficultyBox.SelectedIndex);
+                GameOptions.ModeIndex,
+                GameOptions.DifficultyIndex);
 
             Hide();
             battle.ShowDialog();
@@ -53,8 +43,8 @@ namespace SeaBattle
                 return;
 
             Battle battle = new Battle(
-                modeBox.SelectedIndex,
-                difficultyBox.SelectedIndex);
+                GameOptions.ModeIndex,
+                GameOptions.DifficultyIndex);
 
             battle.Shown += (s, args) =>
             {
@@ -70,6 +60,12 @@ namespace SeaBattle
         {
             soundManager.StopMusic();
             Close();
+        }
+
+        private void settingsButton_Click(object sender, EventArgs e)
+        {
+            SettingsForm settings = new SettingsForm();
+            settings.ShowDialog();
         }
     }
 }
