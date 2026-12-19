@@ -39,6 +39,7 @@
             this.autoButton = new System.Windows.Forms.PictureBox();
             this.manualButton = new System.Windows.Forms.PictureBox();
             this.saveButton = new System.Windows.Forms.PictureBox();
+            this.backButton = new System.Windows.Forms.PictureBox();
             this.computerBox.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.computerGrid)).BeginInit();
             this.playerBox.SuspendLayout();
@@ -46,6 +47,7 @@
             ((System.ComponentModel.ISupportInitialize)(this.autoButton)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.manualButton)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.saveButton)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.backButton)).BeginInit();
             this.SuspendLayout();
             // 
             // statusLabel
@@ -53,11 +55,11 @@
             this.statusLabel.AutoSize = true;
             this.statusLabel.BackColor = System.Drawing.Color.Transparent;
             this.statusLabel.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.statusLabel.Font = new System.Drawing.Font("Garamond", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.statusLabel.Font = new System.Drawing.Font("Impact", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.statusLabel.ForeColor = System.Drawing.Color.White;
-            this.statusLabel.Location = new System.Drawing.Point(0, 740);
+            this.statusLabel.Location = new System.Drawing.Point(0, 738);
             this.statusLabel.Name = "statusLabel";
-            this.statusLabel.Size = new System.Drawing.Size(299, 21);
+            this.statusLabel.Size = new System.Drawing.Size(287, 23);
             this.statusLabel.TabIndex = 10;
             this.statusLabel.Text = "Выберите режим и начните игру!";
             // 
@@ -66,7 +68,7 @@
             this.computerBox.Anchor = System.Windows.Forms.AnchorStyles.None;
             this.computerBox.BackColor = System.Drawing.Color.Transparent;
             this.computerBox.Controls.Add(this.computerGrid);
-            this.computerBox.Font = new System.Drawing.Font("Garamond", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.computerBox.Font = new System.Drawing.Font("Impact", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.computerBox.Location = new System.Drawing.Point(613, 139);
             this.computerBox.Name = "computerBox";
             this.computerBox.Size = new System.Drawing.Size(583, 570);
@@ -81,6 +83,7 @@
             this.computerGrid.AllowUserToResizeColumns = false;
             this.computerGrid.AllowUserToResizeRows = false;
             this.computerGrid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.computerGrid.Cursor = System.Windows.Forms.Cursors.Hand;
             this.computerGrid.EnableHeadersVisualStyles = false;
             this.computerGrid.Location = new System.Drawing.Point(6, 22);
             this.computerGrid.Name = "computerGrid";
@@ -96,7 +99,7 @@
             this.playerBox.Anchor = System.Windows.Forms.AnchorStyles.None;
             this.playerBox.BackColor = System.Drawing.Color.Transparent;
             this.playerBox.Controls.Add(this.playerGrid);
-            this.playerBox.Font = new System.Drawing.Font("Garamond", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.playerBox.Font = new System.Drawing.Font("Impact", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.playerBox.Location = new System.Drawing.Point(20, 139);
             this.playerBox.Name = "playerBox";
             this.playerBox.Size = new System.Drawing.Size(583, 570);
@@ -112,6 +115,7 @@
             this.playerGrid.AllowUserToResizeRows = false;
             this.playerGrid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.playerGrid.ColumnHeadersVisible = false;
+            this.playerGrid.Cursor = System.Windows.Forms.Cursors.Hand;
             this.playerGrid.Location = new System.Drawing.Point(6, 22);
             this.playerGrid.Name = "playerGrid";
             this.playerGrid.ReadOnly = true;
@@ -126,10 +130,10 @@
             this.playerShipsLabel.Anchor = System.Windows.Forms.AnchorStyles.None;
             this.playerShipsLabel.AutoSize = true;
             this.playerShipsLabel.BackColor = System.Drawing.Color.Transparent;
-            this.playerShipsLabel.Font = new System.Drawing.Font("Garamond", 24F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.playerShipsLabel.Font = new System.Drawing.Font("Impact", 20.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.playerShipsLabel.Location = new System.Drawing.Point(14, 100);
             this.playerShipsLabel.Name = "playerShipsLabel";
-            this.playerShipsLabel.Size = new System.Drawing.Size(133, 36);
+            this.playerShipsLabel.Size = new System.Drawing.Size(115, 34);
             this.playerShipsLabel.TabIndex = 14;
             this.playerShipsLabel.Text = "корабли";
             // 
@@ -138,10 +142,10 @@
             this.computerShipsLabel.Anchor = System.Windows.Forms.AnchorStyles.None;
             this.computerShipsLabel.AutoSize = true;
             this.computerShipsLabel.BackColor = System.Drawing.Color.Transparent;
-            this.computerShipsLabel.Font = new System.Drawing.Font("Garamond", 24F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.computerShipsLabel.Font = new System.Drawing.Font("Impact", 20.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.computerShipsLabel.Location = new System.Drawing.Point(607, 100);
             this.computerShipsLabel.Name = "computerShipsLabel";
-            this.computerShipsLabel.Size = new System.Drawing.Size(133, 36);
+            this.computerShipsLabel.Size = new System.Drawing.Size(115, 34);
             this.computerShipsLabel.TabIndex = 15;
             this.computerShipsLabel.Text = "корабли";
             // 
@@ -187,6 +191,20 @@
             this.saveButton.TabStop = false;
             this.saveButton.Click += new System.EventHandler(this.SaveButton_Click);
             // 
+            // backButton
+            // 
+            this.backButton.BackColor = System.Drawing.Color.Transparent;
+            this.backButton.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.backButton.Image = global::SeaBattle.Properties.Resources.back_edited;
+            this.backButton.ImeMode = System.Windows.Forms.ImeMode.NoControl;
+            this.backButton.Location = new System.Drawing.Point(4, 0);
+            this.backButton.Name = "backButton";
+            this.backButton.Size = new System.Drawing.Size(101, 97);
+            this.backButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.backButton.TabIndex = 19;
+            this.backButton.TabStop = false;
+            this.backButton.Click += new System.EventHandler(this.backButton_Click);
+            // 
             // Battle
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
@@ -194,6 +212,7 @@
             this.BackgroundImage = global::SeaBattle.Properties.Resources.battle;
             this.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
             this.ClientSize = new System.Drawing.Size(1200, 761);
+            this.Controls.Add(this.backButton);
             this.Controls.Add(this.saveButton);
             this.Controls.Add(this.manualButton);
             this.Controls.Add(this.autoButton);
@@ -209,7 +228,7 @@
             this.MinimumSize = new System.Drawing.Size(1216, 800);
             this.Name = "Battle";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Battle";
+            this.Text = "Время сражаться до конца!";
             this.computerBox.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.computerGrid)).EndInit();
             this.playerBox.ResumeLayout(false);
@@ -217,6 +236,7 @@
             ((System.ComponentModel.ISupportInitialize)(this.autoButton)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.manualButton)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.saveButton)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.backButton)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -234,5 +254,6 @@
         private System.Windows.Forms.PictureBox autoButton;
         private System.Windows.Forms.PictureBox manualButton;
         private System.Windows.Forms.PictureBox saveButton;
+        private System.Windows.Forms.PictureBox backButton;
     }
 }

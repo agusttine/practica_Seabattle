@@ -63,16 +63,6 @@ namespace SeaBattle.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap back {
-            get {
-                object obj = ResourceManager.GetObject("back", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
         internal static System.Drawing.Bitmap back_edited {
             get {
                 object obj = ResourceManager.GetObject("back-edited", resourceCulture);
@@ -146,6 +136,16 @@ namespace SeaBattle.Properties {
         internal static System.Drawing.Bitmap left_right {
             get {
                 object obj = ResourceManager.GetObject("left_right", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap logobattle {
+            get {
+                object obj = ResourceManager.GetObject("logobattle", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

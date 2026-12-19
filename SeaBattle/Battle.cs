@@ -54,7 +54,6 @@ namespace SeaBattle
             computerGrid.CellMouseClick += ComputerGrid_CellMouseClick;
 
             StartNewGame();
-
         }
 
         /// <summary>
@@ -234,13 +233,13 @@ namespace SeaBattle
 
                     if (cell.HasReef)
                     {
-                        view.Value = "♟";
+                        view.Value = "⛰︎";
                         view.Style.BackColor = Color.DarkGreen;
                         view.Style.ForeColor = Color.White;
                     }
                     else if (cell.HasMine)
                     {
-                        view.Value = "●";
+                        view.Value = "⚠︎";
                         view.Style.BackColor = Color.DarkOrange;
                         view.Style.ForeColor = Color.White;
                     }
@@ -416,7 +415,7 @@ namespace SeaBattle
                 return;
             }
 
-            soundManager.PlayShot();
+            //soundManager.PlayShot();
 
             string result = game.PlayerShoot(x, y);
 
@@ -459,7 +458,7 @@ namespace SeaBattle
             {
                 attempts++;
 
-                soundManager.PlayShot();
+                //soundManager.PlayShot();
 
                 string result = game.ComputerShoot();
 
@@ -827,6 +826,11 @@ namespace SeaBattle
         private void Battle_Resize(object sender, EventArgs e)
         {
             ResizeBothGrids();
+        }
+
+        private void backButton_Click(object sender, EventArgs e)
+        {
+            this.Close();
         }
     }
 }

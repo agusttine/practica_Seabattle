@@ -63,7 +63,8 @@
             resources.ApplyResources(this.volumeLabel, "volumeLabel");
             this.volumeLabel.BackColor = System.Drawing.Color.Transparent;
             this.volumeLabel.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
-            this.volumeLabel.ForeColor = System.Drawing.Color.White;
+            this.volumeLabel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.volumeLabel.ForeColor = System.Drawing.Color.Black;
             this.volumeLabel.Name = "volumeLabel";
             // 
             // modeLabel
@@ -71,7 +72,7 @@
             resources.ApplyResources(this.modeLabel, "modeLabel");
             this.modeLabel.BackColor = System.Drawing.Color.Transparent;
             this.modeLabel.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
-            this.modeLabel.ForeColor = System.Drawing.Color.White;
+            this.modeLabel.ForeColor = System.Drawing.Color.Black;
             this.modeLabel.Name = "modeLabel";
             // 
             // difficultyLabel
@@ -79,7 +80,7 @@
             resources.ApplyResources(this.difficultyLabel, "difficultyLabel");
             this.difficultyLabel.BackColor = System.Drawing.Color.Transparent;
             this.difficultyLabel.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
-            this.difficultyLabel.ForeColor = System.Drawing.Color.White;
+            this.difficultyLabel.ForeColor = System.Drawing.Color.Black;
             this.difficultyLabel.Name = "difficultyLabel";
             // 
             // label1
@@ -87,7 +88,8 @@
             resources.ApplyResources(this.label1, "label1");
             this.label1.BackColor = System.Drawing.Color.Transparent;
             this.label1.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
-            this.label1.ForeColor = System.Drawing.Color.White;
+            this.label1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.label1.ForeColor = System.Drawing.Color.Black;
             this.label1.Name = "label1";
             // 
             // label2
@@ -95,7 +97,8 @@
             resources.ApplyResources(this.label2, "label2");
             this.label2.BackColor = System.Drawing.Color.Transparent;
             this.label2.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
-            this.label2.ForeColor = System.Drawing.Color.White;
+            this.label2.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.label2.ForeColor = System.Drawing.Color.Black;
             this.label2.Name = "label2";
             // 
             // modeLeftButton
@@ -165,6 +168,7 @@
             this.Controls.Add(this.volumeLabel);
             this.Controls.Add(this.volumeTrackBar);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
+            this.MaximizeBox = false;
             this.Name = "SettingsForm";
             ((System.ComponentModel.ISupportInitialize)(this.volumeTrackBar)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.modeLeftButton)).EndInit();

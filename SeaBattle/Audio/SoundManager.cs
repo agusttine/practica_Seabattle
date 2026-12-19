@@ -115,10 +115,10 @@ namespace SeaBattle.Audio
             }
         }
 
-        public void PlayShot()
-        {
-            PlaySound("vistrel.wav");
-        }
+        //public void PlayShot()
+        //{
+        //    PlaySound("vistrel.wav");
+        //}
 
         public void PlayHit()
         {
